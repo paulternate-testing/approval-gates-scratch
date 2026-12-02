@@ -59,12 +59,13 @@ jobs:
       pull-requests: read
       statuses: write
     steps:
-      # Base branch only: our own scripts and mapping files, never the PR
-      # head. On pull_request_target this is the PR's base SHA. On
-      # workflow_run and workflow_dispatch it is the default branch tip.
+      # Base branch tip only: our own scripts and mapping files, never the PR
+      # head. Not pull_request.base.sha, which stays at the commit the PR was
+      # opened against and would evaluate with stale mapping files after main
+      # moves. Every trigger reads the same files this way.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}
+          ref: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
           persist-credentials: false
 
       - name: Evaluate gates and post commit statuses
@@ -88,7 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
 
       - name: Request mapped integration reviewers
