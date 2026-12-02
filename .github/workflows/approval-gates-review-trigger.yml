@@ -22,4 +22,5 @@ jobs:
         env:
           ACTION: ${{ github.event.action }}
           PR: ${{ github.event.pull_request.number }}
-        run: echo "Review $ACTION on PR #$PR. approval-gates re-evaluates via workflow_run."
+        run: |
+          echo "Review $ACTION on PR #$PR. approval-gates re-evaluates via workflow_run."
